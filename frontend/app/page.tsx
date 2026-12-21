@@ -1,69 +1,173 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, Film, Activity, LineChart, Server, RefreshCw } from "lucide-react";
+import { api, getApiBase } from "@/lib/api";
+import type { HealthResponse, ReadyResponse } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+export default function OverviewPage() {
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [ready, setReady] = useState<ReadyResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const loadStatus = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [h, r] = await Promise.all([
+        api<HealthResponse>("/health"),
+        api<ReadyResponse>("/ready").catch(() => null),
+      ]);
+      setHealth(h);
+      setReady(r);
+    } catch (err) {
+      setHealth(null);
+      setReady(null);
+      setError(err instanceof Error ? err.message : "Could not connect to backend");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadStatus();
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div className="space-y-8">
+      <section className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-border pb-6">
+        <div className="space-y-2 max-w-2xl">
+          <div className="flex items-center gap-2">
+            <Badge variant="signal">Video Metrology Console</Badge>
+            {health && <Badge variant="success">v{health.version}</Badge>}
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+            Measure motion &amp; physical quantities from raw video.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-sm text-muted-foreground">
+            Upload experimental clips, set spatial calibration and region-of-interest parameters, run the analysis
+            pipeline, and inspect evidence-backed measurements with units and uncertainty.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="flex items-center gap-3">
+          <Button asChild variant="signal">
+            <Link href="/lab">
+              Open Video Lab
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/media">Browse Media</Link>
+          </Button>
         </div>
-      </main>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <Film className="h-5 w-5 text-signal" />
+              <Badge variant="outline">Step 1</Badge>
+            </div>
+            <CardTitle className="pt-2">Upload &amp; Calibrate</CardTitle>
+            <CardDescription>
+              Upload MP4/MOV/AVI clips, configure pixel-to-meter scale, and pick a tracking preset in Video Lab.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/lab" className="text-xs font-medium text-signal hover:underline inline-flex items-center gap-1">
+              Go to Video Lab <ArrowRight className="h-3 w-3" />
+            </Link>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <Activity className="h-5 w-5 text-signal" />
+              <Badge variant="outline">Step 2</Badge>
+            </div>
+            <CardTitle className="pt-2">Manage Media Assets</CardTitle>
+            <CardDescription>
+              Inspect uploaded videos and audio streams, check frame rate, resolution, and duration metadata.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/media" className="text-xs font-medium text-signal hover:underline inline-flex items-center gap-1">
+              Open Media Library <ArrowRight className="h-3 w-3" />
+            </Link>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <LineChart className="h-5 w-5 text-signal" />
+              <Badge variant="outline">Step 3</Badge>
+            </div>
+            <CardTitle className="pt-2">Inspect Measurements</CardTitle>
+            <CardDescription>
+              Explore trajectories, world-model entities, event hypotheses, uncertainties, and downloadable artifacts.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/analysis" className="text-xs font-medium text-signal hover:underline inline-flex items-center gap-1">
+              View Analysis Explorer <ArrowRight className="h-3 w-3" />
+            </Link>
+          </CardContent>
+        </Card>
+      </section>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+          <div className="space-y-1">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Server className="h-4 w-4 text-muted-foreground" />
+              Backend Diagnostics
+            </CardTitle>
+            <CardDescription>Target endpoint: {getApiBase()}</CardDescription>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => void loadStatus()} disabled={loading}>
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {error ? (
+            <div className="rounded-md border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+              {error} — Use the <strong>Endpoint</strong> button in the header to point Metron at your running FastAPI
+              server.
+            </div>
+          ) : health ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+              <div className="rounded-md border border-border bg-muted/40 p-3">
+                <div className="text-muted-foreground">Status</div>
+                <div className="mt-1 font-mono font-medium text-success">{health.status}</div>
+              </div>
+              <div className="rounded-md border border-border bg-muted/40 p-3">
+                <div className="text-muted-foreground">Schema Version</div>
+                <div className="mt-1 font-mono font-medium">v{health.schema_version}</div>
+              </div>
+              <div className="rounded-md border border-border bg-muted/40 p-3">
+                <div className="text-muted-foreground">Kernel Backend</div>
+                <div className="mt-1 font-mono font-medium">{health.kernel_backend || "default"}</div>
+              </div>
+              <div className="rounded-md border border-border bg-muted/40 p-3">
+                <div className="text-muted-foreground">Readiness</div>
+                <div className="mt-1 font-mono font-medium">{ready ? ready.status : "checked"}</div>
+              </div>
+            </div>
+          ) : (
+            <div className="text-xs text-muted-foreground">Checking backend status…</div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
