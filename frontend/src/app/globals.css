@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.85rem;
+  --background: oklch(0.145 0.004 270);
+  --foreground: oklch(0.965 0.003 270);
+  --card: oklch(0.185 0.005 270);
+  --card-foreground: oklch(0.965 0.003 270);
+  --popover: oklch(0.205 0.005 270);
+  --popover-foreground: oklch(0.965 0.003 270);
+  --primary: oklch(0.96 0 0);
+  --primary-foreground: oklch(0.15 0 0);
+  --secondary: oklch(0.235 0.006 270);
+  --secondary-foreground: oklch(0.94 0.004 270);
+  --muted: oklch(0.23 0.005 270);
+  --muted-foreground: oklch(0.67 0.008 270);
+  --accent: oklch(0.25 0 0);
+  --accent-foreground: oklch(0.97 0.003 270);
+  --destructive: oklch(0.66 0.19 24);
+  --destructive-foreground: oklch(0.98 0.004 270);
+  --border: oklch(0.285 0.006 270);
+  --input: oklch(0.32 0.007 270);
+  --ring: oklch(0.72 0 0);
+  --success: oklch(0.78 0.14 158);
+  --warning: oklch(0.82 0.14 82);
+}
+
+.dark {
+  --background: oklch(0.145 0.004 270);
+  --foreground: oklch(0.965 0.003 270);
+  --card: oklch(0.185 0.005 270);
+  --card-foreground: oklch(0.965 0.003 270);
+  --popover: oklch(0.205 0.005 270);
+  --popover-foreground: oklch(0.965 0.003 270);
+  --primary: oklch(0.96 0 0);
+  --primary-foreground: oklch(0.15 0 0);
+  --secondary: oklch(0.235 0.006 270);
+  --secondary-foreground: oklch(0.94 0.004 270);
+  --muted: oklch(0.23 0.005 270);
+  --muted-foreground: oklch(0.67 0.008 270);
+  --accent: oklch(0.25 0 0);
+  --accent-foreground: oklch(0.97 0.003 270);
+  --destructive: oklch(0.66 0.19 24);
+  --destructive-foreground: oklch(0.98 0.004 270);
+  --border: oklch(0.285 0.006 270);
+  --input: oklch(0.32 0.007 270);
+  --ring: oklch(0.72 0 0);
+  --success: oklch(0.78 0.14 158);
+  --warning: oklch(0.82 0.14 82);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --radius-sm: calc(var(--radius) - 5px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 5px);
+  --font-sans: "Inter", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, "Cascadia Code", Menlo, monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply scroll-smooth;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    background-color: #0b0b0d;
+    background-image:
+      radial-gradient(ellipse 70% 45% at 50% -18%, rgba(255, 255, 255, 0.045), transparent 70%);
+    background-attachment: fixed;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 30%, transparent);
+  }
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer utilities {
+  .lab-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in oklch, var(--border) 45%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklch, var(--border) 45%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .glow-primary {
+    box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary) 22%, transparent), 0 18px 60px -28px color-mix(in oklch, var(--primary) 45%, transparent);
+  }
+  .hero-dots {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 35%, black, transparent 78%);
+  }
+  .panel {
+    background: color-mix(in oklch, var(--card) 82%, transparent);
+    border: 1px solid color-mix(in oklch, var(--border) 78%, transparent);
+    border-radius: calc(var(--radius) + 3px);
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
+  }
+}
+
+@keyframes ll-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ll-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes ll-marquee {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes ll-breathe {
+  0%, 100% { opacity: 0.28; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.06); }
+}
+@keyframes ll-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@layer utilities {
+  .animate-fade-up { animation: ll-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .stagger-1 { animation-delay: 60ms; }
+  .stagger-2 { animation-delay: 120ms; }
+  .stagger-3 { animation-delay: 180ms; }
+  .stagger-4 { animation-delay: 240ms; }
+  .stagger-5 { animation-delay: 300ms; }
+  .shimmer {
+    background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.03) 75%);
+    background-size: 200% 100%;
+    animation: ll-shimmer 1.6s linear infinite;
+  }
+  .card-lift {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
+  }
+  .card-lift:hover { transform: translateY(-3px); }
+  .animate-rise { animation: ll-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .animate-breathe { animation: ll-breathe 5.5s ease-in-out infinite; }
+  .marquee-track {
+    animation: ll-marquee 44s linear infinite;
+    will-change: transform;
+  }
+  .edge-fade {
+    mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-up, .animate-rise, .animate-breathe, .shimmer { animation: none !important; }
+    .card-lift:hover { transform: none; }
+    .metron-sweep, .metron-draw { animation: none !important; }
+  }
+}
+
+/* ── Analysis overlay: frame grid, sweep line, self-drawing trace ───────── */
+.metron-framegrid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.55;
+}
+.metron-sweep {
+  left: -22%;
+  animation: metron-sweep-x 2.6s linear infinite;
+}
+@keyframes metron-sweep-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(560%); }
+}
+.metron-draw {
+  stroke-dasharray: 980;
+  stroke-dashoffset: 980;
+  animation: metron-draw 2.6s ease-in-out infinite;
+}
+@keyframes metron-draw {
+  0% { stroke-dashoffset: 980; }
+  65% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; }
+}
