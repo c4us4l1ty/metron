@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:cf": "METRON_STATIC=1 next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"
