@@ -589,10 +589,19 @@ def _depth_scene_reconstruction(
         v = v_norm * target_h
         z_lower = _sample_bilinear(aligned_depth[lower], u, v)
         z_upper = _sample_bilinear(aligned_depth[upper], u, v)
-        z_values = [value for value in (z_lower, z_upper) if value is not None and value > 1e-6]
-        if not z_values:
+        lower_ok = z_lower is not None and z_lower > 1e-6
+        upper_ok = z_upper is not None and z_upper > 1e-6
+        if lower_ok and upper_ok:
+            # Apply the temporal interpolation weight (0 at the lower keyframe,
+            # 1 at the upper). A flat mean ignored it and stepped depth by
+            # half a keyframe's change on moving cameras/objects.
+            z = (1.0 - weight) * float(z_lower) + weight * float(z_upper)
+        elif lower_ok:
+            z = float(z_lower)
+        elif upper_ok:
+            z = float(z_upper)
+        else:
             continue
-        z = float(np.mean(z_values)) if len(z_values) == 2 else float(z_values[0])
         z = max(0.05, min(depth_ceiling * 1.5, z))
         x = (u - cx) / fx * z
         y = (v - cy) / fy * z
