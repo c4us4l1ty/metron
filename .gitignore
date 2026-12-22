@@ -1,1 +1,10 @@
 node_modules
+/target/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+/var/
+/build/
+/dist/

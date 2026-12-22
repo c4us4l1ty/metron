@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "metron-video"
+version = "0.3.0"
+description = "Video observation adapter and analysis API for Metron"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<3", "opencv-python-headless>=4.9,<5"]
+
+[project.optional-dependencies]
+dev = ["jsonschema>=4.22,<5"]
+api = [
+    "fastapi>=0.110,<1",
+    "uvicorn[standard]>=0.29,<1",
+    "python-multipart>=0.0.9,<1",
+    "httpx>=0.27,<1",
+]
+
+[project.scripts]
+metron-api = "metron_api.__main__:main"
+metron-domains = "metron_domains.__main__:main"
+
+[tool.setuptools]
+py-modules = [
+    "metron_3d",
+    "metron_depth",
+    "metron_derivation",
+    "metron_evidence",
+    "metron_graphs",
+    "metron_kinematics",
+    "metron_knowledge",
+    "metron_plausibility",
+]
+
+[tool.setuptools.packages.find]
+include = ["metron_video*", "metron_api*", "metron_pipeline*", "metron_analysis*", "metron_domains*"]
