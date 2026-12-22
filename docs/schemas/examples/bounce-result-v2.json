@@ -1,0 +1,135 @@
+{
+  "schema_version": 2,
+  "analysis_id": "demo-bounce-001",
+  "world_model": {
+    "observations": [
+      {
+        "id": "frame-10",
+        "source_id": "clip-1",
+        "timestamp_s": 1.0,
+        "coordinates": [
+          120.0,
+          240.0
+        ],
+        "coordinate_frame": "image_px",
+        "perception_score": null
+      },
+      {
+        "id": "frame-11",
+        "source_id": "clip-1",
+        "timestamp_s": 1.1,
+        "coordinates": [
+          125.0,
+          238.0
+        ],
+        "coordinate_frame": "image_px",
+        "perception_score": {
+          "value": 0.93,
+          "metric": "tm_ccoeff_normed",
+          "provider": "opencv_template_matching"
+        }
+      }
+    ],
+    "entities": [
+      {
+        "id": "ball-1",
+        "entity_type": "ball",
+        "label": "Ball"
+      },
+      {
+        "id": "surface-1",
+        "entity_type": "surface",
+        "label": null
+      }
+    ],
+    "calibrations": [
+      {
+        "calibration_id": "scale-1",
+        "source_frame": "image_px",
+        "world_frame": "table_plane_m",
+        "origin_px": [
+          100.0,
+          200.0
+        ],
+        "meters_per_pixel": 0.01
+      }
+    ],
+    "measurements": [
+      {
+        "id": "velocity-fit-1",
+        "quantity": "mean_planar_velocity",
+        "value": [
+          0.5,
+          -0.2
+        ],
+        "unit": "m/s",
+        "coordinate_frame": "table_plane_m",
+        "status": "calibrated_estimate",
+        "method": "planar_scale_calibration_then_ordinary_least_squares",
+        "evidence_ids": [
+          "frame-10",
+          "frame-11",
+          "scale-1"
+        ],
+        "limitations": [
+          "metric estimate applies only in the calibrated plane",
+          "uncertainty is not propagated"
+        ],
+        "uncertainty": {
+          "status": "not_quantified",
+          "reason": "localization, timing, and calibration uncertainty are not propagated"
+        }
+      },
+      {
+        "id": "depth-unknown-1",
+        "quantity": "depth",
+        "value": null,
+        "unit": "m",
+        "coordinate_frame": "camera",
+        "status": "indeterminate",
+        "method": "identifiability_check",
+        "evidence_ids": [
+          "frame-10",
+          "frame-11"
+        ],
+        "limitations": [
+          "single-view observations do not determine absolute depth"
+        ],
+        "uncertainty": {
+          "status": "not_quantified",
+          "reason": "quantity is not identifiable from the available evidence"
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "id": "contact-1",
+        "subject_id": "ball-1",
+        "predicate": "contacts",
+        "object_id": "surface-1",
+        "evidence_observation_ids": [
+          "frame-10",
+          "frame-11"
+        ]
+      }
+    ],
+    "event_hypotheses": [
+      {
+        "id": "bounce-1",
+        "event_type": "bounce",
+        "start_time_s": 1.0,
+        "end_time_s": 1.1,
+        "participant_entity_ids": [
+          "ball-1",
+          "surface-1"
+        ],
+        "evidence_observation_ids": [
+          "frame-10",
+          "frame-11"
+        ],
+        "confidence": 0.8,
+        "confidence_basis": "illustrative detector score; not a calibrated probability"
+      }
+    ]
+  }
+}

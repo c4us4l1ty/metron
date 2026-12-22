@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-label="Metron architecture">
+  <defs>
+    <linearGradient id="archBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111b2d"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .box { rx: 12; stroke-width: 1.5; }
+      .title { font: 700 15px Inter, system-ui, -apple-system, Segoe UI, sans-serif; fill: #f1f5f9; }
+      .sub { font: 12px Inter, system-ui, -apple-system, Segoe UI, sans-serif; fill: #94a3b8; }
+      .label { font: 600 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #64748b; letter-spacing: 0.6px; }
+      .arrow { stroke: #64748b; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="520" rx="18" fill="url(#archBg)" stroke="#1e293b"/>
+  <text x="36" y="42" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="800" fill="#e2e8f0">Metron architecture</text>
+  <text x="36" y="64" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#94a3b8">observations → evidence → domain models → world state → validated API</text>
+
+  <!-- Observation channels row -->
+  <text x="36" y="104" class="label">OBSERVATION CHANNELS</text>
+  <g>
+    <rect class="box" x="36" y="114" width="252" height="70" fill="#0f2338" stroke="#3b82f6"/>
+    <text x="54" y="142" class="title">📹 Video</text>
+    <text x="54" y="162" class="sub">template · optical flow · MIL · bright blob · MOG2 · SAM 2</text>
+
+    <rect class="box" x="306" y="114" width="252" height="70" fill="#0f2338" stroke="#22c55e"/>
+    <text x="324" y="142" class="title">🔊 WAV audio</text>
+    <text x="324" y="162" class="sub">PCM probe · RMS envelope · temporal alignment</text>
+
+    <rect class="box" x="576" y="114" width="252" height="70" fill="#0f2338" stroke="#a855f7"/>
+    <text x="594" y="142" class="title">📈 Sensor / CSV series</text>
+    <text x="594" y="162" class="sub">numeric tables · channel alignment · provenance</text>
+
+    <rect class="box" x="846" y="114" width="318" height="70" fill="#0f2338" stroke="#f59e0b"/>
+    <text x="864" y="142" class="title">🧪 Scientific observations</text>
+    <text x="864" y="162" class="sub">spectra · growth curves · decay · oscillations · light curves · stress-strain</text>
+  </g>
+
+  <!-- arrows row1 -> row2 -->
+  <path class="arrow" d="M162 184 L162 226 L368 226 L368 252"/>
+  <path class="arrow" d="M432 184 L432 252"/>
+  <path class="arrow" d="M702 184 L702 226 L790 226 L790 252"/>
+  <path class="arrow" d="M1005 184 L1005 252"/>
+
+  <!-- Measurement row -->
+  <text x="36" y="244" class="label">MEASUREMENT &amp; DOMAIN INFERENCE</text>
+  <rect class="box" x="36" y="256" width="530" height="96" fill="#1a1628" stroke="#f59e0b"/>
+  <text x="54" y="286" class="title">⚙️ Mechanics kernel — Rust, zero external crates</text>
+  <text x="54" y="308" class="sub">timestamped coordinates · OLS linear/quadratic fits · Student-t CIs · bounce hypotheses</text>
+  <text x="54" y="326" class="sub">trajectory reflection · planar calibration · validated v3 envelope · CLI binaries</text>
+
+  <rect class="box" x="606" y="256" width="558" height="96" fill="#0d1f1b" stroke="#10b981"/>
+  <text x="624" y="286" class="title">🧬 Scientific domain modules — clean, explicit models</text>
+  <text x="624" y="308" class="sub">chemistry (spectrum peaks, Beer-Lambert) · biology (growth, Michaelis-Menten)</text>
+  <text x="624" y="326" class="sub">physics (decay, oscillation) · astronomy (periodicity) · materials (elastic modulus)</text>
+
+  <path class="arrow" d="M301 352 L301 390"/>
+  <path class="arrow" d="M885 352 L885 390"/>
+
+  <!-- World-state row -->
+  <rect class="box" x="156" y="398" width="888" height="74" fill="#111a33" stroke="#8b5cf6"/>
+  <text x="174" y="428" class="title">🧠 World-state engine</text>
+  <text x="174" y="450" class="sub">immutable revisions (SQLite) · schema/finite validation · transactional writes · knowledge-store mirroring</text>
+
+  <path class="arrow" d="M600 472 L600 480"/>
+  <rect class="box" x="96" y="480" width="1008" height="32" fill="#0f2338" stroke="#38bdf8"/>
+  <text x="600" y="501" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#7dd3fc">/v1/analyses · /v1/lab/jobs · /v1/domains/{domain}/{operation} · /v1/worlds · /v1/audio · /v1/experiments/plan</text>
+</svg>
