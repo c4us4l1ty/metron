@@ -1,0 +1,10 @@
+[package]
+name = "metron-kernel"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic measurement kernel for Metron"
+license = "MIT"
+
+[lib]
+name = "metron_kernel"
+path = "src/lib.rs"
