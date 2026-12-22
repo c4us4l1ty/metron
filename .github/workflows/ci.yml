@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python tests and schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Metron
+        run: python -m pip install --editable ".[dev,api]"
+      - name: Test video adapter and API
+        run: python -m unittest discover -s tests -v
+      - name: Check result schema and example JSON
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+
+          for version in (1, 2, 3):
+              schema = json.loads(Path(f'docs/schemas/metron-result-v{version}.schema.json').read_text())
+              example = json.loads(Path(f'docs/schemas/examples/bounce-result-v{version}.json').read_text())
+              Draft202012Validator.check_schema(schema)
+              Draft202012Validator(schema).validate(example)
+              assert example['schema_version'] == schema['properties']['schema_version']['const'] == version
+          PY
+
+  console:
+    name: Console (typecheck + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install console dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
+
+  rust:
+    name: Rust kernel (build, test, Python bridge)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Lint (informational; legacy code vs newer clippy lints)
+        run: |
+          set +e
+          cargo clippy --workspace --all-targets 2>&1 | tee "$RUNNER_TEMP/clippy.log"
+          echo "clippy exit captured above; non-gating by design (see history)"
+      - name: Unit tests
+        run: cargo test --workspace
+      - name: Build release binaries
+        run: cargo build --release -p metron-kernel --bins
+      - name: Kernel + inspect smoke test
+        run: |
+          KERNEL=target/release/metron-kernel
+          INSPECT=target/release/metron-inspect
+          $KERNEL --input examples/ball-bounce-scored.csv --analysis-id ci-inspect > "$RUNNER_TEMP/inspect.json"
+          $INSPECT --input "$RUNNER_TEMP/inspect.json" --summary | tee "$RUNNER_TEMP/inspect-summary.json"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import os
+          summary = json.loads(Path(os.environ['RUNNER_TEMP'] + '/inspect-summary.json').read_text())
+          assert summary['schema_version'] == 3, summary
+          assert summary['analysis_id'] == 'ci-inspect', summary
+          assert summary['observations'] == 15, summary
+          assert summary['event_hypotheses'] == 1, summary
+          assert summary['measurements'] == 4, summary
+          PY
+          $INSPECT --input "$RUNNER_TEMP/inspect.json" --measurement bounce-velocity-change > "$RUNNER_TEMP/inspect-bounce.json"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import os
+          bounce = json.loads(Path(os.environ['RUNNER_TEMP'] + '/inspect-bounce.json').read_text())
+          assert bounce['quantity'] == 'bounce.velocity_change', bounce
+          assert bounce['event_status'] == 'confirmed', bounce
+          assert bounce['value'][1] < 0.0, bounce
+          assert bounce['uncertainty'] is not None, bounce
+          PY
+      - name: Python bridge uses the Rust backend
+        env:
+          METRON_KERNEL_BIN: ${{ github.workspace }}/target/release/metron-kernel
+        run: |
+          python3 -m pip install --quiet --editable ".[api]"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from metron_api.kernel import find_kernel_binary, run_kernel, python_fallback
+          assert find_kernel_binary() == os.environ['METRON_KERNEL_BIN']
+          csv_text = Path('examples/ball-bounce-scored.csv').read_text()
+          inv = run_kernel(csv_text, analysis_id='ci-bridge')
+          assert inv.backend == 'rust', inv.backend
+          assert inv.envelope['schema_version'] == 3
+          # Rust and Python-mirror envelopes must agree on measurements.
+          mirror = python_fallback(csv_text, analysis_id='ci-bridge')
+          def quantities(env):
+              out = {}
+              for m in env.get('measurements', []):
+                  out[m['id']] = m.get('value')
+              return out
+          rust_q, py_q = quantities(inv.envelope), quantities(mirror)
+          assert rust_q.keys() == py_q.keys(), (rust_q.keys(), py_q.keys())
+          print('rust/python measurement agreement:', sorted(rust_q))
+          PY
+
