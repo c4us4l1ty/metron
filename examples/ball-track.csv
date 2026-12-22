@@ -1,0 +1,5 @@
+id,source_id,timestamp_s,x_px,y_px
+frame-0,clip-1,0.0,10,20
+frame-1,clip-1,0.1,15,19
+frame-2,clip-1,0.2,20,18
+frame-3,clip-1,0.3,25,17
